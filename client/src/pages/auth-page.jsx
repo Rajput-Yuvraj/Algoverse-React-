@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
@@ -21,6 +21,14 @@ export function AuthPage({ mode }) {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showRepeatPassword, setShowRepeatPassword] = useState(false);
+
+  // Reset form state when switching between sign-in and sign-up
+  useEffect(() => {
+    setForm({ username: "", email: "", password: "", repeatPassword: "" });
+    setError("");
+    setShowPassword(false);
+    setShowRepeatPassword(false);
+  }, [mode]);
 
   const title = useMemo(() => (isSignup ? "Create Your Account" : "Sign In"), [isSignup]);
   const submitLabel = useMemo(() => (isSignup ? "Sign Up" : "Sign In"), [isSignup]);
@@ -59,7 +67,7 @@ export function AuthPage({ mode }) {
       const endpoint = isSignup ? "/api/signup" : "/api/signin";
       const payload = isSignup
         ? { username: form.username, email: form.email, password: form.password }
-        : { email: form.email, password: form.password };
+        : { identifier: form.email, password: form.password };
 
       const response = await fetch(`${API_BASE}${endpoint}`, {
         method: "POST",

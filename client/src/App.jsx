@@ -20,8 +20,8 @@ function App() {
     <AppShell>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/signin" element={<AuthPage mode="signin" />} />
-        <Route path="/signup" element={<AuthPage mode="signup" />} />
+        <Route path="/signin" element={<AuthPage key="signin" mode="signin" />} />
+        <Route path="/signup" element={<AuthPage key="signup" mode="signup" />} />
         <Route
           path="/algorithms/bubble-sort"
           element={

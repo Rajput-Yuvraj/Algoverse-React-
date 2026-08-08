@@ -9,9 +9,6 @@ const path = require('path');
 const app = express();
 const clientDistPath = path.join(__dirname, 'client', 'dist');
 
-// Update MongoDB connection for production
-connectDB();
-
 // Middleware
 app.use(express.json());
 
@@ -20,6 +17,19 @@ app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('X-XSS-Protection', '1; mode=block');
+    next();
+});
+
+// Middleware to ensure DB connection on serverless requests
+app.use(async (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path === '/signup' || req.path === '/signin' || req.path === '/protected') {
+        try {
+            await connectDB();
+        } catch (err) {
+            console.error('Database connection error in request:', err);
+            return res.status(500).json({ message: 'Database connection failed' });
+        }
+    }
     next();
 });
 
@@ -186,7 +196,17 @@ app.use((err, req, res, next) => {
     res.status(500).json({ message: 'Something went wrong!' });
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+// Connect to MongoDB first, then start server
+const startServer = async () => {
+    await connectDB();
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+};
+
+if (require.main === module) {
+    startServer();
+}
+
+module.exports = app;
